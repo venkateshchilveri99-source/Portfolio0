@@ -174,8 +174,8 @@
     ldName = loader.querySelector(".ld-name"); ldCount = loader.querySelector(".ld-count"); ldBar = loader.querySelector(".ld-line b");
     setName(intro ? "Venkatesh Chilveri" : nameOf(fileOf(location.pathname)));
     if (intro) {
-      var fx = faceFX(loader.querySelector(".ld-face")), th = startThunder(loader.querySelector(".ld-deco"));
-      face = { stop: function () { fx.stop(); th.stop(); } };
+var fx = faceFX(loader.querySelector(".ld-face"));
+face = { stop: function () { fx.stop(); } };
       loader.querySelector(".ld-skip").addEventListener("click", openPage);
     }
 
