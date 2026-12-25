@@ -17,6 +17,46 @@
   var fileOf = function (path) { return path.split("/").pop() || "index.html"; };
   var opened = false, leaving = false, face = null, ldName, ldCount, ldBar;
 
+  /* ---------------- Intro decoration: corner lightning, thunder strikes, sparks ---------------- */
+  var ZB = '<path d="M0 0 L46 34 L26 50 L74 88 L52 100 L108 156"/><path class="b2" d="M46 34 L86 26 M74 88 L114 78 M26 50 L10 84"/>';
+  var BOLT_ICON = '<svg class="ld-bolt-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
+  function decoHTML() {
+    var sparks = "";
+    for (var i = 0; i < 16; i++) {
+      sparks += '<i class="spark" style="--x:' + (Math.random() * 100).toFixed(1) + '%;--d:' + (4 + Math.random() * 5).toFixed(1) + 's;--dl:-' + (Math.random() * 8).toFixed(1) +
+        's;--dx:' + Math.round((Math.random() - 0.5) * 120) + 'px;--s:' + (2 + Math.random() * 3).toFixed(1) + 'px"></i>';
+    }
+    var tick = "WEB DEVELOPER \u2022 PROGRAMMER \u2022 BROWSER GAMES \u2022 C \u2022 C++ \u2022 HTML \u2022 CSS \u2022 JAVASCRIPT \u2022 ";
+    return '<div class="ld-deco" aria-hidden="true"><div class="ld-grid"></div><div class="ld-glow"></div><div class="ld-scan"></div>' + sparks +
+      '<div class="ld-tick top"><span>' + tick + tick + tick + '</span></div><div class="ld-tick bot"><span>' + tick + tick + tick + '</span></div>' +
+      '<svg class="zb tl" viewBox="0 0 120 160">' + ZB + '</svg><svg class="zb tr" viewBox="0 0 120 160">' + ZB + '</svg>' +
+      '<svg class="zb bl" viewBox="0 0 120 160">' + ZB + '</svg><svg class="zb br" viewBox="0 0 120 160">' + ZB + '</svg>' +
+      '<i class="ld-brk a"></i><i class="ld-brk b"></i><i class="ld-brk c"></i><i class="ld-brk d"></i><div class="ld-flash"></div></div>';
+  }
+  function startThunder(deco) {
+    var NS = "http://www.w3.org/2000/svg", flash = deco.querySelector(".ld-flash"), timer, alive = true;
+    function path(x, y, endY, spread, step) {
+      var d = "M" + x.toFixed(0) + " " + y.toFixed(0);
+      while (y < endY) { y += step * (0.6 + Math.random() * 0.8); x += (Math.random() - 0.5) * spread; d += " L" + x.toFixed(0) + " " + y.toFixed(0); }
+      return d;
+    }
+    function strike() {
+      var W = window.innerWidth, H = window.innerHeight, left = Math.random() < 0.5;
+      var x0 = left ? W * (0.05 + Math.random() * 0.2) : W * (0.75 + Math.random() * 0.2);
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "ld-strike"); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = '<path d="' + path(x0, -10, H * (0.5 + Math.random() * 0.35), 70, H / 14) + '"/>' +
+        '<path class="br" d="' + path(x0 + (Math.random() - 0.5) * 40, H * 0.2, H * 0.55, 80, H / 18) + '"/>';
+      deco.appendChild(svg);
+      var a = svg.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 0.15, offset: 0.2 }, { opacity: 1, offset: 0.32 }, { opacity: 0 }], { duration: 560 });
+      a.onfinish = function () { svg.remove(); };
+      if (flash) flash.animate([{ opacity: 0 }, { opacity: 0.17, offset: 0.1 }, { opacity: 0.03, offset: 0.25 }, { opacity: 0.11, offset: 0.35 }, { opacity: 0 }], { duration: 560 });
+    }
+    function next(first) { timer = setTimeout(function () { if (!alive) return; strike(); next(false); }, first ? 450 : 800 + Math.random() * 1200); }
+    next(true);
+    return { stop: function () { alive = false; clearTimeout(timer); } };
+  }
+
   /* ---------------- Intro portrait: turns through different front angles and blinks ---------------- */
   var EYES = [
     { x: 51.6, y: 33.4, w: 8.2, h: 3.5, r: 12, sx: 51.6, sy: 36.8 },
@@ -124,9 +164,9 @@
       '<img class="face-img" src="images/profile.jpg" alt="Portrait of Venkatesh Chilveri" onerror="this.onerror=null;this.src=\'profile.jpg\'" />' +
       '<i class="eye"><b class="lid-wrap"><span class="lid"></span><span class="lash"></span></b></i>' +
       '<i class="eye"><b class="lid-wrap"><span class="lid"></span><span class="lash"></span></b></i></div><span class="face-sheen"></span></div>' +
-      '<span class="face-ring"></span></div></div>' : "";
-    loader.innerHTML = '<div class="ld-strips">' + strips + '</div><div class="ld-center">' + photo +
-      '<div class="ld-name" aria-hidden="true"></div>' + (intro ? '<p class="ld-role">Web Developer &amp; Programmer</p>' : "") +
+      '<span class="face-ring"></span><span class="face-arc"></span></div></div>' : "";
+    loader.innerHTML = '<div class="ld-strips">' + strips + '</div>' + (intro ? decoHTML() : "") + '<div class="ld-center">' + photo +
+      '<div class="ld-name" aria-hidden="true"></div>' + (intro ? '<p class="ld-role">' + BOLT_ICON + '<span>Web Developer &amp; Programmer</span>' + BOLT_ICON + '</p>' : "") +
       '<div class="ld-meta"><span class="ld-count">000</span><span class="ld-line"><b></b></span></div></div>' +
       (intro ? '<button class="ld-skip" type="button">Skip intro</button>' : "");
     loader.classList.add("strips");
@@ -134,14 +174,15 @@
     ldName = loader.querySelector(".ld-name"); ldCount = loader.querySelector(".ld-count"); ldBar = loader.querySelector(".ld-line b");
     setName(intro ? "Venkatesh Chilveri" : nameOf(fileOf(location.pathname)));
     if (intro) {
-      face = faceFX(loader.querySelector(".ld-face"));
+      var fx = faceFX(loader.querySelector(".ld-face")), th = startThunder(loader.querySelector(".ld-deco"));
+      face = { stop: function () { fx.stop(); th.stop(); } };
       loader.querySelector(".ld-skip").addEventListener("click", openPage);
     }
 
     var loaded = document.readyState === "complete", counted = false;
     var tryOpen = function () { if (loaded && counted) openPage(); };
     window.addEventListener("load", function () { loaded = true; tryOpen(); });
-    countTo100(reduced ? 1 : (intro ? 2800 : 550), function () { counted = true; tryOpen(); });
+    countTo100(reduced ? 1 : (intro ? 3200 : 550), function () { counted = true; tryOpen(); });
     setTimeout(openPage, intro ? 7000 : 2200);
 
     /* Leaving: curtain closes over the page, shows the destination name, then navigates */
@@ -452,24 +493,205 @@
     });
   });
 
-  /* ---------------- Contact form (mailto handoff) ---------------- */
-  var form = document.getElementById("contactForm");
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = form.name.value.trim();
-      var email = form.email.value.trim();
-      var message = form.message.value.trim();
-      var note = form.querySelector(".form-note");
-      if (!name || !email || !message) { if (note) note.textContent = "Please fill in all fields."; return; }
-      var subject = encodeURIComponent("Portfolio enquiry from " + name);
-      var body = encodeURIComponent(message + "\n\n— " + name + " (" + email + ")");
-      window.location.href = "mailto:venkateshchilveri.99@gmail.com?subject=" + subject + "&body=" + body;
-      if (note) note.textContent = "Opening your email app…";
-      toast("Thanks, " + name + "! Opening your email app.");
-      form.reset();
+  /* ==========================================================================
+     CONTACT FORM — real email delivery + paper-airplane send animation
+     Delivery goes through the service set in contact.html (window.CONTACT_FORM).
+     The airplane only launches after the service confirms the message was accepted.
+     ========================================================================== */
+  (function contact() {
+    var form = document.getElementById("contactForm");
+    if (!form) return;
+    var cfg = window.CONTACT_FORM || {}, demo = location.hash === "#demo";
+    var btn = form.querySelector(".send-btn"), label = btn.querySelector(".sb-text");
+    var note = form.querySelector(".form-note"), panel = form.querySelector(".send-success"), again = form.querySelector(".send-again");
+    var LABEL = label.textContent, busy = false;
+    var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var RULES = {
+      name: function (v) { return v.length >= 2 || "Please enter your name."; },
+      email: function (v) { return EMAIL.test(v) || "Please enter a valid email address."; },
+      subject: function (v) { return v.length >= 3 || "Please add a short subject."; },
+      message: function (v) { return v.length >= 10 || "Your message is a little short (10 characters minimum)."; }
+    };
+    var PLANE_INNER = '<i class="wing u"><i class="pn"></i><i class="wl"><i class="pn"></i></i></i><i class="wing d"><i class="pn"></i><i class="wl"><i class="pn"></i></i></i><i class="keel"></i><i class="pk"></i>';
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+    if (demo) {
+      var banner = document.createElement("p");
+      banner.className = "demo-banner";
+      banner.textContent = "Demo mode \u2014 this previews the animation only. No email is sent.";
+      form.insertBefore(banner, form.firstChild);
+    }
+
+    function setErr(el, msg) {
+      var wrap = el.closest(".field"), e = wrap.querySelector(".err");
+      if (!e) { e = document.createElement("small"); e.className = "err"; e.id = el.id + "-err"; wrap.appendChild(e); }
+      wrap.classList.toggle("invalid", !!msg);
+      e.textContent = msg || "";
+      el.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (msg) el.setAttribute("aria-describedby", e.id); else el.removeAttribute("aria-describedby");
+    }
+    function validate() {
+      var ok = true, first = null;
+      Object.keys(RULES).forEach(function (k) {
+        var el = form.elements[k], r = RULES[k](el.value.trim());
+        if (r !== true) { setErr(el, r); ok = false; first = first || el; } else setErr(el, "");
+      });
+      if (first) first.focus();
+      return ok;
+    }
+    form.addEventListener("input", function (e) {
+      var el = e.target;
+      if (RULES[el.name] && el.closest(".field").classList.contains("invalid") && RULES[el.name](el.value.trim()) === true) setErr(el, "");
     });
-  }
+    function say(msg, kind) { note.textContent = msg || ""; note.className = "form-note" + (kind ? " is-" + kind : ""); }
+    function setState(s) {
+      var loading = s === "loading";
+      btn.disabled = loading; btn.classList.toggle("is-loading", loading); btn.setAttribute("aria-busy", loading ? "true" : "false");
+      label.textContent = loading ? "Sending\u2026" : (s === "retry" ? "Try again" : LABEL);
+    }
+
+    /* ---- real delivery ---- */
+    async function deliver(data) {
+      if (demo) { await wait(1100); return; }
+      var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 15000);
+      try {
+        var res = await fetch(cfg.endpoint, {
+          method: "POST", signal: ctrl.signal,
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(Object.assign({}, cfg.extra || {}, data))
+        });
+        var j = {};
+        try { j = await res.json(); } catch (err) { /* some services reply without JSON */ }
+        if (!res.ok || j.success === false || j.ok === false) throw new Error((j.message || (j.errors && j.errors[0] && j.errors[0].message)) || "The email service rejected the message.");
+      } finally { clearTimeout(timer); }
+    }
+
+    /* ---- paper airplane ---- */
+    function bit(x, y, kind) {
+      var i = document.createElement("i");
+      i.className = "fx-bit " + kind; i.style.left = x + "px"; i.style.top = y + "px";
+      document.body.appendChild(i);
+      var dx = (Math.random() - 0.5) * 60, dy = Math.random() * 40 + 6;
+      i.animate([
+        { opacity: kind === "dot" ? 0.45 : 0.85, transform: "translate(-50%,-50%) scale(1) rotate(0deg)" },
+        { opacity: 0, transform: "translate(calc(-50% + " + dx + "px),calc(-50% + " + dy + "px)) scale(0.2) rotate(" + Math.round(Math.random() * 360) + "deg)" }
+      ], { duration: kind === "dot" ? 800 : 1300, easing: "ease-out" }).onfinish = function () { i.remove(); };
+    }
+    function fly(cx, cy, done) {
+      var el = document.createElement("div");
+      el.className = "plane-fly"; el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<div class="plane3d">' + PLANE_INNER + '</div>';
+      document.body.appendChild(el);
+      var shade = document.createElement("div");
+      shade.className = "plane-shade"; shade.setAttribute("aria-hidden", "true");
+      document.body.appendChild(shade);
+      var body = el.firstChild, vw = window.innerWidth, vh = window.innerHeight, small = vw < 640, dur = small ? 2300 : 2900;
+      var P0 = { x: cx, y: cy }, C1 = { x: cx + vw * 0.1, y: cy - vh * 0.55 }, C2 = { x: vw * 0.5, y: vh * 0.02 }, P3 = { x: vw + 150, y: -170 };
+      var amp = Math.min(vw, vh) * 0.07;
+      function at(p) {
+        var t = Math.pow(p, 1.65), u = 1 - t;
+        return {
+          x: u * u * u * P0.x + 3 * u * u * t * C1.x + 3 * u * t * t * C2.x + t * t * t * P3.x,
+          y: u * u * u * P0.y + 3 * u * u * t * C1.y + 3 * u * t * t * C2.y + t * t * t * P3.y + Math.sin(p * Math.PI * 2.4) * amp * (1 - p)
+        };
+      }
+      var t0 = performance.now(), prev = at(0), ang = -45, roll = 0, tx = prev.x, ty = prev.y, lx = prev.x, ly = prev.y, lastT = t0;
+      (function frame(now) {
+        var p = Math.min((now - t0) / dur, 1), pos = at(p), nx = at(Math.min(p + 0.012, 1.2));
+        var target = Math.atan2(nx.y - pos.y, nx.x - pos.x) * 180 / Math.PI;
+        var prevAng = ang; ang += (target - ang) * 0.18;
+        roll += (Math.max(-45, Math.min(45, (ang - prevAng) * -14)) + Math.sin(p * 22) * 5 - roll) * 0.15;
+        var grow = Math.sin(Math.min(p * 1.6, 1) * Math.PI / 2), fade = Math.max(0, (p - 0.55) / 0.45);
+        var s = (0.2 + 0.9 * grow) * (small ? 0.72 : 1) * (1 - 0.72 * fade * fade);
+        var dist = Math.hypot(pos.x - lx, pos.y - ly), blur = Math.min(1.5, dist / 20);
+        el.style.transform = "translate3d(" + pos.x.toFixed(1) + "px," + pos.y.toFixed(1) + "px,0)";
+        el.style.filter = "drop-shadow(0 0 1px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.4)) blur(" + blur.toFixed(2) + "px)";
+        shade.style.transform = "translate3d(" + (pos.x + 50 * s).toFixed(1) + "px," + (pos.y + 105 * s).toFixed(1) + "px,0) rotate(" + (ang * 0.3).toFixed(1) + "deg) scale(" + s.toFixed(3) + ")";
+        shade.style.opacity = (0.6 * (1 - fade)).toFixed(2);
+        var bank = 14 + roll * 0.8, pitch = Math.sin(p * 6) * 8 - 9 * Math.max(0, 1 - p * 4);
+        body.style.transform = "rotateZ(" + ang.toFixed(1) + "deg) rotateX(" + bank.toFixed(1) + "deg) rotateY(" + pitch.toFixed(1) + "deg) scale(" + s.toFixed(3) + ")";
+        if (Math.hypot(pos.x - tx, pos.y - ty) > (small ? 18 : 13)) { bit(pos.x, pos.y, "dot"); tx = pos.x; ty = pos.y; if (Math.random() < 0.3) bit(pos.x, pos.y, "paper"); }
+        lx = pos.x; ly = pos.y;
+        if (p < 1) requestAnimationFrame(frame); else { el.remove(); shade.remove(); done(); }
+      })(t0);
+    }
+    function launch() {
+      return new Promise(function (resolve) {
+        if (reduced) {   /* gentle version: no spin, blur or particles */
+          var rb = btn.getBoundingClientRect(), g = document.createElement("div");
+          g.className = "plane-fly"; g.setAttribute("aria-hidden", "true");
+          g.innerHTML = '<div class="plane3d" style="transform:rotateZ(-35deg) rotateX(18deg) scale(.55)">' + PLANE_INNER + '</div>';
+          document.body.appendChild(g);
+          g.style.filter = "drop-shadow(0 0 1px rgba(0,0,0,.55)) drop-shadow(0 8px 8px rgba(0,0,0,.25))";
+          var x0 = rb.left + 40, y0 = rb.top + rb.height / 2;
+          btn.classList.add("is-gone");
+          g.animate([{ transform: "translate3d(" + x0 + "px," + y0 + "px,0)", opacity: 0 }, { transform: "translate3d(" + (x0 + 40) + "px," + (y0 - 30) + "px,0)", opacity: 1, offset: 0.25 },
+            { transform: "translate3d(" + (x0 + 160) + "px," + (y0 - 120) + "px,0)", opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = function () { g.remove(); resolve(); };
+          return;
+        }
+        btn.style.width = btn.offsetWidth + "px";
+        void btn.offsetWidth;
+        btn.classList.remove("is-loading"); btn.classList.add("is-morph");
+        setTimeout(function () {
+          var r = btn.querySelector(".sb-plane").getBoundingClientRect();
+          btn.classList.add("is-gone");
+          fly(r.left + r.width / 2, r.top + r.height / 2, resolve);
+        }, 750);
+      });
+    }
+
+    function showSuccess() {
+      form.style.minHeight = form.offsetHeight + "px";
+      form.classList.add("is-sent");
+      panel.hidden = false;
+      panel.focus({ preventScroll: true });
+    }
+    again.addEventListener("click", function () {
+      form.classList.remove("is-sent"); panel.hidden = true; form.style.minHeight = "";
+      btn.classList.remove("is-morph", "is-gone", "is-loading"); btn.style.width = "";
+      busy = false; setState("idle"); say("");
+      form.elements.name.focus();
+    });
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (busy) return;
+      if (form.elements._gotcha && form.elements._gotcha.value) return;   /* spam trap */
+      say("");
+      if (!validate()) { say("Please check the highlighted fields.", "error"); return; }
+      var data = {
+        name: form.elements.name.value.trim(), email: form.elements.email.value.trim(),
+        subject: form.elements.subject.value.trim(), message: form.elements.message.value.trim()
+      };
+      data._replyto = data.email; data._subject = "Portfolio: " + data.subject;
+
+      if (!cfg.endpoint && !demo) {   /* no email service connected: fly the plane, then open the visitor's email app */
+        var href = "mailto:venkateshchilveri.99@gmail.com?subject=" + encodeURIComponent(data.subject) +
+          "&body=" + encodeURIComponent(data.message + "\n\n\u2014 " + data.name + " (" + data.email + ")");
+        busy = true; btn.disabled = true;
+        await launch();
+        window.location.href = href;   /* straight into the email app */
+        setTimeout(function () {
+          btn.classList.remove("is-morph", "is-gone", "is-loading"); btn.style.width = "";
+          busy = false; setState("idle");
+        }, 900);
+        return;
+      }
+
+      busy = true; setState("loading");
+      try { await deliver(data); }
+      catch (err) {
+        busy = false; setState("retry");
+        say(err.name === "AbortError" ? "The request timed out. Please check your connection and try again."
+          : (navigator.onLine === false ? "You appear to be offline. Please reconnect and try again." : "Sorry, your message could not be sent. Please try again."), "error");
+        btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+        return;
+      }
+      form.reset();                       /* cleared only after confirmed delivery */
+      await launch();
+      showSuccess();
+    });
+  })();
 
   /* ==========================================================================
      UPGRADE — letter motion, fitted hero name, portrait parallax, magnetic UI
