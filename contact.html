@@ -78,20 +78,40 @@
 
       <!-- Contact form -->
       <form class="glass reveal" id="contactForm" novalidate>
-        <div class="field">
-          <label for="name">Name</label>
-          <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+        <div class="form-fields">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" autocomplete="off" placeholder="What is this about?" required />
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell me about your project…" required></textarea>
+          </div>
+          <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="form-note" role="status" aria-live="polite"></p>
+          <button class="send-btn" type="submit">
+            <span class="sb-label">
+              <svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+              <span class="sb-spin" aria-hidden="true"></span>
+              <span class="sb-text">Send Message</span>
+            </span>
+            <span class="sb-plane" aria-hidden="true"><span class="plane3d"><i class="wing u"><i class="pn"></i><i class="wl"><i class="pn"></i></i></i><i class="wing d"><i class="pn"></i><i class="wl"><i class="pn"></i></i></i><i class="keel"></i><i class="pk"></i></span></span>
+          </button>
         </div>
-        <div class="field">
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <div class="send-success" tabindex="-1" role="status" aria-live="polite" hidden>
+          <svg class="ok" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27.5l8 8 15-17"/></svg>
+          <h3>Message Sent Successfully!</h3>
+          <p>Thanks for reaching out. I'll get back to you soon! 💙</p>
+          <button class="btn send-again" type="button">Send another message</button>
         </div>
-        <div class="field">
-          <label for="message">Message</label>
-          <textarea id="message" name="message" placeholder="Tell me about your project…" required></textarea>
-        </div>
-        <p class="form-note" role="status" aria-live="polite"></p>
-        <button class="btn btn-primary" type="submit">Submit</button>
       </form>
 
     </div>
@@ -120,6 +140,16 @@
 
 <button id="toTop" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div id="toast" role="status" aria-live="polite"></div>
+<!--
+  EMAIL SERVICE: messages are delivered through the service configured here.
+  Option A (Formspree, free): create a form at formspree.io for venkateshchilveri.99@gmail.com and paste its URL as endpoint,
+          e.g. endpoint: "https://formspree.io/f/abcdwxyz"
+  Option B (Web3Forms, free): get an access key at web3forms.com and use
+          endpoint: "https://api.web3forms.com/submit", extra: { access_key: "YOUR-KEY" }
+  While endpoint is empty the form falls back to opening the visitor's email app (and shows no success message).
+  Preview the animation without sending anything by opening contact.html#demo
+-->
+<script>window.CONTACT_FORM = { endpoint: "", extra: {} };</script>
 <script src="js/script.js" defer></script>
 <script src="script.js" defer></script>
 </body>
