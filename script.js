@@ -26,7 +26,7 @@
     }
     var tick = "WEB DEVELOPER \u2022 PROGRAMMER \u2022 BROWSER GAMES \u2022 C \u2022 C++ \u2022 HTML \u2022 CSS \u2022 JAVASCRIPT \u2022 ";
     /* Keep the intro atmosphere and floating sparks, without lightning or flashes. */
-    return '<div class="ld-deco" aria-hidden="true"><div class="ld-grid"></div><div class="ld-glow"></div><div class="ld-scan"></div>' + sparks +
+    return '<div class="ld-deco" aria-hidden="true"><div class="ld-grid"></div><div class="ld-glow"></div>' + sparks +
       '<div class="ld-tick top"><span>' + tick + tick + tick + '</span></div><div class="ld-tick bot"><span>' + tick + tick + tick + '</span></div></div>';
   }
 
@@ -80,7 +80,7 @@
       cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
       card.style.transform = "rotateY(" + (cx * 18).toFixed(2) + "deg) rotateX(" + (-cy * 12).toFixed(2) + "deg)";
       inner.style.transform = "translate(" + (-cx * 7).toFixed(2) + "px," + (-cy * 5).toFixed(2) + "px) scale(1.07)";
-      sheen.style.background = "radial-gradient(circle at " + (50 + cx * 38) + "% " + (38 + cy * 30) + "%, rgba(255,255,255,.22), transparent 58%)";
+      if (sheen) { sheen.style.background = "none"; sheen.style.opacity = "0"; }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
