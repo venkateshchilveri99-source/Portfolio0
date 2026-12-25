@@ -17,9 +17,7 @@
   var fileOf = function (path) { return path.split("/").pop() || "index.html"; };
   var opened = false, leaving = false, face = null, ldName, ldCount, ldBar;
 
-  /* ---------------- Intro decoration: corner lightning, thunder strikes, sparks ---------------- */
-  var ZB = '<path d="M0 0 L46 34 L26 50 L74 88 L52 100 L108 156"/><path class="b2" d="M46 34 L86 26 M74 88 L114 78 M26 50 L10 84"/>';
-  var BOLT_ICON = '<svg class="ld-bolt-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
+  /* ---------------- Intro decoration: grid, glow, ticker and sparks (no thunder) ---------------- */
   function decoHTML() {
     var sparks = "";
     for (var i = 0; i < 16; i++) {
@@ -27,34 +25,9 @@
         's;--dx:' + Math.round((Math.random() - 0.5) * 120) + 'px;--s:' + (2 + Math.random() * 3).toFixed(1) + 'px"></i>';
     }
     var tick = "WEB DEVELOPER \u2022 PROGRAMMER \u2022 BROWSER GAMES \u2022 C \u2022 C++ \u2022 HTML \u2022 CSS \u2022 JAVASCRIPT \u2022 ";
+    /* Keep the intro atmosphere and floating sparks, without lightning or flashes. */
     return '<div class="ld-deco" aria-hidden="true"><div class="ld-grid"></div><div class="ld-glow"></div><div class="ld-scan"></div>' + sparks +
-      '<div class="ld-tick top"><span>' + tick + tick + tick + '</span></div><div class="ld-tick bot"><span>' + tick + tick + tick + '</span></div>' +
-      '<svg class="zb tl" viewBox="0 0 120 160">' + ZB + '</svg><svg class="zb tr" viewBox="0 0 120 160">' + ZB + '</svg>' +
-      '<svg class="zb bl" viewBox="0 0 120 160">' + ZB + '</svg><svg class="zb br" viewBox="0 0 120 160">' + ZB + '</svg>' +
-      '<i class="ld-brk a"></i><i class="ld-brk b"></i><i class="ld-brk c"></i><i class="ld-brk d"></i><div class="ld-flash"></div></div>';
-  }
-  function startThunder(deco) {
-    var NS = "http://www.w3.org/2000/svg", flash = deco.querySelector(".ld-flash"), timer, alive = true;
-    function path(x, y, endY, spread, step) {
-      var d = "M" + x.toFixed(0) + " " + y.toFixed(0);
-      while (y < endY) { y += step * (0.6 + Math.random() * 0.8); x += (Math.random() - 0.5) * spread; d += " L" + x.toFixed(0) + " " + y.toFixed(0); }
-      return d;
-    }
-    function strike() {
-      var W = window.innerWidth, H = window.innerHeight, left = Math.random() < 0.5;
-      var x0 = left ? W * (0.05 + Math.random() * 0.2) : W * (0.75 + Math.random() * 0.2);
-      var svg = document.createElementNS(NS, "svg");
-      svg.setAttribute("class", "ld-strike"); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-      svg.innerHTML = '<path d="' + path(x0, -10, H * (0.5 + Math.random() * 0.35), 70, H / 14) + '"/>' +
-        '<path class="br" d="' + path(x0 + (Math.random() - 0.5) * 40, H * 0.2, H * 0.55, 80, H / 18) + '"/>';
-      deco.appendChild(svg);
-      var a = svg.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 0.15, offset: 0.2 }, { opacity: 1, offset: 0.32 }, { opacity: 0 }], { duration: 560 });
-      a.onfinish = function () { svg.remove(); };
-      if (flash) flash.animate([{ opacity: 0 }, { opacity: 0.17, offset: 0.1 }, { opacity: 0.03, offset: 0.25 }, { opacity: 0.11, offset: 0.35 }, { opacity: 0 }], { duration: 560 });
-    }
-    function next(first) { timer = setTimeout(function () { if (!alive) return; strike(); next(false); }, first ? 450 : 800 + Math.random() * 1200); }
-    next(true);
-    return { stop: function () { alive = false; clearTimeout(timer); } };
+      '<div class="ld-tick top"><span>' + tick + tick + tick + '</span></div><div class="ld-tick bot"><span>' + tick + tick + tick + '</span></div></div>';
   }
 
   /* ---------------- Intro portrait: turns through different front angles and blinks ---------------- */
@@ -166,7 +139,7 @@
       '<i class="eye"><b class="lid-wrap"><span class="lid"></span><span class="lash"></span></b></i></div><span class="face-sheen"></span></div>' +
       '<span class="face-ring"></span><span class="face-arc"></span></div></div>' : "";
     loader.innerHTML = '<div class="ld-strips">' + strips + '</div>' + (intro ? decoHTML() : "") + '<div class="ld-center">' + photo +
-      '<div class="ld-name" aria-hidden="true"></div>' + (intro ? '<p class="ld-role">' + BOLT_ICON + '<span>Web Developer &amp; Programmer</span>' + BOLT_ICON + '</p>' : "") +
+      '<div class="ld-name" aria-hidden="true"></div>' + (intro ? '<p class="ld-role"><span>Web Developer &amp; Programmer</span></p>' : "") +
       '<div class="ld-meta"><span class="ld-count">000</span><span class="ld-line"><b></b></span></div></div>' +
       (intro ? '<button class="ld-skip" type="button">Skip intro</button>' : "");
     loader.classList.add("strips");
@@ -174,8 +147,8 @@
     ldName = loader.querySelector(".ld-name"); ldCount = loader.querySelector(".ld-count"); ldBar = loader.querySelector(".ld-line b");
     setName(intro ? "Venkatesh Chilveri" : nameOf(fileOf(location.pathname)));
     if (intro) {
-var fx = faceFX(loader.querySelector(".ld-face"));
-face = { stop: function () { fx.stop(); } };
+      var fx = faceFX(loader.querySelector(".ld-face"));
+      face = { stop: function () { fx.stop(); } };
       loader.querySelector(".ld-skip").addEventListener("click", openPage);
     }
 
